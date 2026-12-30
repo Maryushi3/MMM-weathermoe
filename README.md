@@ -56,6 +56,7 @@ You need MagicMirror² 2.28 or newer. There are no other dependencies and no API
 | `hours` | `6` | How many, 1 to 12. |
 | `showWind` | `false` | The wind now, and the strongest of the next 24 hours. |
 | `showSun` | `false` | The next sunrise and sunset. |
+| `compact` | `false` | For small screens, wide layout only: one row for today and one for tomorrow, without the temperature now, tomorrow's warmest hour and the number of forecasts. |
 | `flatIcons` | `false` | `true` draws the icons in the text colour and without black fill, for coloured backgrounds. Each has a class like `wm-i-snow`, so `custom.css` can colour it. |
 | `moe` | `true` | Little faces, a greeting, a cute line of advice, and in Polish now and then rabbis instead of experts. They change at most every 30 minutes. `false` keeps the plain words. |
 | `fadeSpeed` | `1000` | Fade when something changes, in milliseconds. `0` is none. |

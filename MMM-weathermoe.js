@@ -18,6 +18,7 @@ Module.register("MMM-weathermoe", {
 		hours: 6, // 1 to 12
 		showWind: false,
 		showSun: false,
+		compact: false, // one row per day line and day, wide layout only
 		flatIcons: false, // true draws the icons in the text colour, for coloured backgrounds
 		moe: true, // faces, rabbis and one line of advice
 		fadeSpeed: 1000
@@ -44,11 +45,12 @@ Module.register("MMM-weathermoe", {
 	hello () {
 		if (!this.ready) return;
 		const { lat, lon, timezone, contact, name, language, windUnit, days, showHours, hours, showWind, showSun, moe } = this.config;
+		const compact = this.isCompact();
 		this.sendSocketNotification("WEATHERMOE_HELLO", {
 			id: this.identifier,
 			have: this.version,
 			language: config.language,
-			config: { lat, lon, timezone, contact, name, language, windUnit, days, showHours, hours, showWind, showSun, moe }
+			config: { lat, lon, timezone, contact, name, language, windUnit, days, showHours, hours, showWind, showSun, moe, compact }
 		});
 	},
 
@@ -62,6 +64,10 @@ Module.register("MMM-weathermoe", {
 	isWide () {
 		if (this.config.layout === "wide" || this.config.layout === "narrow") return this.config.layout === "wide";
 		return !(/_(left|right)$/).test(this.data.position || "");
+	},
+
+	isCompact () {
+		return this.config.compact && this.isWide();
 	},
 
 	/** The place's time, only when it differs from this screen's: "Tokyo 21:40". */
@@ -102,7 +108,7 @@ Module.register("MMM-weathermoe", {
 
 	getDom () {
 		const { view } = this;
-		const root = this.el("div", `wm ${this.isWide() ? "wm-wide" : "wm-narrow"}`);
+		const root = this.el("div", `wm ${this.isWide() ? "wm-wide" : "wm-narrow"} ${this.isCompact() ? "wm-compact" : ""}`);
 		if (!this.isWide()) root.style.width = `${this.config.width}px`;
 		if (!view) return root;
 
@@ -144,7 +150,7 @@ Module.register("MMM-weathermoe", {
 		conf.append(this.el("span", "wm-period dimmed", now.period), " ", this.icon(`conf-${now.conf.level}`, "wm-shape"), " ", now.conf.words);
 		if (now.conf.face) conf.append(this.el("span", "wm-face", this.drawable(now.conf.face)));
 		part.append(big, this.el("div", "wm-sky small bright", now.sky), conf);
-		if (this.config.showWind) part.append(this.extras(view.wind ? [{ ...view.wind, text: this.isSlim() ? view.wind.short : view.wind.text }] : []));
+		if (this.config.showWind) part.append(this.extras(view.wind ? [{ ...view.wind, text: this.isSlim() || this.isCompact() ? view.wind.short : view.wind.text }] : []));
 		if (this.config.showSun) part.append(this.extras(view.sun || [], this.isWide() || this.config.width >= 365));
 		return part;
 	},
@@ -220,9 +226,9 @@ Module.register("MMM-weathermoe", {
 			if (!this.isWide()) pieces.append(this.el("span", "wm-name bright", l.name));
 			else line.append(this.el("span", "wm-name bright", l.name));
 			pieces.append(...this.pieces(l.temp, ""));
-			const rain = this.el("div", "wm-pieces");
+			const rain = this.isCompact() ? pieces : this.el("div", "wm-pieces");
 			rain.append(...this.pieces(l.rain, "bright"));
-			line.append(pieces, rain);
+			line.append(...new Set([pieces, rain]));
 			part.append(line);
 		}
 		if (!this.isWide()) this.fit(part);

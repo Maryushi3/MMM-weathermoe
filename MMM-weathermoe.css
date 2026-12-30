@@ -193,6 +193,21 @@
 	height: 2.2em;
 }
 
+.MMM-weathermoe .wm-compact .wm-line {
+	min-height: 0;
+}
+
+.MMM-weathermoe .wm-compact .wm-dayname {
+	grid-column: 1 / span 2;
+	justify-self: start;
+}
+
+.MMM-weathermoe .wm-compact .wm-day .wm-icon:not(.wm-shape) {
+	grid-column: 3;
+	width: 1.5em;
+	height: 1.5em;
+}
+
 .MMM-weathermoe .wm-wide .wm-hour {
 	display: flex;
 	flex-direction: column;
