@@ -230,6 +230,92 @@
 	font-size: 16px;
 }
 
+/* The chart */
+.MMM-weathermoe .wm-charted .wm-sky {
+	color: var(--color-text);
+}
+
+.MMM-weathermoe .wm-take {
+	height: 26px;
+	margin: 2px 0 4px;
+	overflow: hidden;
+	color: #ddd;
+	font-size: calc(var(--wm-fit, 1) * 20px);
+	line-height: 26px;
+	white-space: nowrap;
+}
+
+.MMM-weathermoe .wm-take .wm-face {
+	color: #777;
+}
+
+.MMM-weathermoe .wm-chart {
+	margin: 8px 0 12px;
+}
+
+.MMM-weathermoe .wm-chart svg {
+	display: block;
+	overflow: visible;
+}
+
+.MMM-weathermoe .wm-chart text {
+	fill: #666;
+	font-size: 15px;
+	text-anchor: middle;
+}
+
+.MMM-weathermoe .wm-chart .wm-change {
+	fill: #a9d0ea;
+}
+
+.MMM-weathermoe .wm-chart .wm-degrees {
+	fill: #bbb;
+	font-size: 16px;
+}
+
+.MMM-weathermoe .wm-curve {
+	fill: none;
+	stroke: #ddd;
+	stroke-width: 1.5;
+}
+
+.MMM-weathermoe .wm-dot {
+	fill: var(--color-text-bright);
+}
+
+.MMM-weathermoe .wm-midnight {
+	stroke: #3a3a3a;
+}
+
+.MMM-weathermoe .wm-stroke {
+	stroke: #444;
+	stroke-linecap: round;
+	stroke-width: 2.5;
+}
+
+.MMM-weathermoe .wm-expected {
+	stroke: #8ab6d6;
+}
+
+/* Snow falls in flakes. */
+.MMM-weathermoe .wm-snowy {
+	stroke-dasharray: 0 5;
+}
+
+.MMM-weathermoe .wm-sums {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 2px;
+	color: #777;
+	font-size: 17px;
+	line-height: 24px;
+	white-space: nowrap;
+}
+
+.MMM-weathermoe .wm-amount {
+	color: var(--color-text);
+}
+
 .MMM-weathermoe .wm-noicons {
 	gap: 8px;
 	justify-content: space-between;

@@ -18,6 +18,7 @@ Module.register("MMM-weathermoe", {
 		hours: 6, // 1 to 12
 		showWind: false,
 		showSun: false,
+		showChart: false, // a chart in place of the sentences about today and tomorrow, narrow layout only
 		compact: false, // one row per day line and day, wide layout only
 		flatIcons: false, // true draws the icons in the text colour, for coloured backgrounds
 		moe: true, // faces, rabbis and one line of advice
@@ -46,11 +47,12 @@ Module.register("MMM-weathermoe", {
 		if (!this.ready) return;
 		const { lat, lon, timezone, contact, name, language, windUnit, days, showHours, hours, showWind, showSun, moe } = this.config;
 		const compact = this.isCompact();
+		const showChart = this.config.showChart && !this.isWide();
 		this.sendSocketNotification("WEATHERMOE_HELLO", {
 			id: this.identifier,
 			have: this.version,
 			language: config.language,
-			config: { lat, lon, timezone, contact, name, language, windUnit, days, showHours, hours, showWind, showSun, moe, compact }
+			config: { lat, lon, timezone, contact, name, language, windUnit, days, showHours, hours, showWind, showSun, moe, compact, showChart }
 		});
 	},
 
@@ -130,6 +132,14 @@ Module.register("MMM-weathermoe", {
 			const top = this.el("div", "wm-top");
 			top.append(this.nowPart(view), this.linesPart(view));
 			root.append(top, ...hours, ...days);
+		} else if (view.chart) {
+			// The answers first: what it is like, what to take, when it rains. The details stand below the chart.
+			root.classList.add("wm-charted");
+			const now = this.nowPart(view);
+			const details = [...now.children].slice(2);
+			root.append(now);
+			if (view.mood) root.append(this.takePart(view.mood));
+			root.append(this.chartPart(view.chart), ...details, ...hours, ...days);
 		} else {
 			// In the order of time: now, today, tomorrow, the days after. The space kept free for long sentences goes below everything.
 			const lines = this.linesPart(view);
@@ -254,6 +264,87 @@ Module.register("MMM-weathermoe", {
 		this.spare = Math.max(0, reserved - part.clientHeight);
 		part.remove();
 		outer.remove();
+	},
+
+	/** One line. Too long for the column? Then the letters get smaller, and at last the face goes. */
+	takePart ({ text, face }) {
+		const part = this.el("div", "wm-take small");
+		part.append(this.drawable(text, true), " ", this.el("span", "wm-face", this.drawable(face)));
+		const outer = this.el("div", "MMM-weathermoe");
+		outer.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${this.config.width}px`;
+		outer.append(part);
+		document.body.append(outer);
+		for (const size of [1, 0.95, 0.9, 0.85, 0.8]) {
+			part.style.setProperty("--wm-fit", size);
+			if (part.scrollWidth <= part.clientWidth) break;
+		}
+		if (part.scrollWidth > part.clientWidth) part.querySelector(".wm-face").remove();
+		part.remove();
+		outer.remove();
+		return part;
+	},
+
+	/** The temperature as a line, below it a stroke for every hour, as high as rain is likely. */
+	chartPart ({ hours, today, sums }) {
+		const svg = (tag, attributes, text) => {
+			const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+			for (const [k, v] of Object.entries(attributes)) e.setAttribute(k, v);
+			if (text !== undefined) e.textContent = text;
+			return e;
+		};
+		const { width } = this.config;
+		const [top, tall, base, height] = [20, 26, 86, 108];
+		const step = width / hours.length;
+		const x = (i) => (i + 0.5) * step;
+		const temps = hours.map((h) => h.temp);
+		const high = Math.max(...temps);
+		const y = (i) => top + (high - temps[i]) / Math.max(high - Math.min(...temps), 3) * tall;
+		const root = svg("svg", { width, height, viewBox: `0 0 ${width} ${height}` });
+		// Labels keep their distance, the first ones win.
+		const label = (taken, distance, at, i, cls, text) => {
+			const middle = Math.min(width - 10, Math.max(10, x(i)));
+			if (taken.some((other) => Math.abs(other - middle) < distance)) return;
+			taken.push(middle);
+			root.append(svg("text", { x: middle, y: at, class: cls }, text));
+		};
+
+		if (today < hours.length) root.append(svg("line", { x1: today * step, x2: today * step, y1: y(today) + 7, y2: base + 2, class: "wm-midnight" }));
+		hours.forEach(({ wet, expected, snow }, i) => {
+			if (wet >= 0.08) root.append(svg("line", { x1: x(i), x2: x(i), y1: base - 2, y2: base - 2 - wet * 28, class: `wm-stroke ${expected ? "wm-expected" : ""} ${snow ? "wm-snowy" : ""}` }));
+		});
+		let path = `M${x(0)},${y(0)}`;
+		const clamp = (i) => Math.min(hours.length - 1, Math.max(0, i));
+		for (let i = 0; i < hours.length - 1; i++) {
+			const [a, b, c, d] = [i - 1, i, i + 1, i + 2].map(clamp);
+			path += `C${x(b) + (x(c) - x(a)) / 6},${y(b) + (y(c) - y(a)) / 6} ${x(c) - (x(d) - x(b)) / 6},${y(c) - (y(d) - y(b)) / 6} ${x(c)},${y(c)}`;
+		}
+		root.append(svg("path", { d: path, class: "wm-curve" }), svg("circle", { cx: x(0), cy: y(0), r: 3, class: "wm-dot" }));
+
+		const clock = [];
+		hours.forEach((h, i) => i && h.expected !== hours[i - 1].expected && label(clock, 22, height - 4, i, "wm-change", h.hour));
+		hours.forEach((h, i) => h.hour % 6 === 0 && label(clock, 22, height - 4, i, "wm-hourmark", h.hour));
+		const degrees = [];
+		const extreme = (from, to, better) => {
+			let best = from;
+			for (let i = from; i < to; i++) if (better(temps[i], temps[best])) best = i;
+			return best;
+		};
+		const mark = (i) => label(degrees, 34, y(i) - 7, i, "wm-degrees", `${Math.round(temps[i]) || 0}°`);
+		const warmer = (a, b) => a > b;
+		const colder = (a, b) => a < b;
+		for (const i of [extreme(0, today, warmer), extreme(0, today, colder)]) if (Math.abs(Math.round(temps[i]) - Math.round(temps[0])) >= 2) mark(i);
+		if (today < hours.length) [warmer, colder].forEach((better) => mark(extreme(today, hours.length, better)));
+
+		const part = this.el("div", "wm-chart");
+		const row = this.el("div", "wm-sums");
+		for (const { name, amount, count } of sums) {
+			const item = this.el("span", "", `${name} `);
+			if (amount) item.append(this.el("span", "wm-amount", amount));
+			item.append(amount && count ? `, ${count}` : count);
+			row.append(item);
+		}
+		part.append(root, row);
+		return part;
 	},
 
 	daysPart (days) {
