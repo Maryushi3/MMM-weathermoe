@@ -1,0 +1,268 @@
+.MMM-weathermoe .wm {
+	--wm-line: 1.25em;
+	line-height: var(--wm-line);
+	display: inline-block;
+	max-width: 100%;
+	text-align: left;
+}
+
+.MMM-weathermoe .wm-wide {
+	display: block;
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+.MMM-weathermoe .wm-icon {
+	width: 1.6em;
+	height: 1.6em;
+	vertical-align: middle;
+}
+
+/* The icons are white lines with black fill. As a luminance mask only the lines stay, in the text colour. */
+.MMM-weathermoe .wm-flat {
+	display: inline-block;
+	background: currentcolor;
+	mask-mode: luminance;
+	mask-size: 100% 100%;
+}
+
+.MMM-weathermoe .wm-shape {
+	width: 0.75em;
+	height: 0.75em;
+	vertical-align: baseline;
+}
+
+.MMM-weathermoe .wm-small {
+	width: 1.2em;
+	height: 1.2em;
+}
+
+.MMM-weathermoe .wm-message {
+	min-height: 3em;
+}
+
+.MMM-weathermoe .wm-big {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.MMM-weathermoe .wm-big .wm-icon {
+	width: 72px;
+	height: 72px;
+}
+
+.MMM-weathermoe .wm-feels {
+	margin-left: 6px;
+}
+
+.MMM-weathermoe .wm-feels {
+	margin-left: 10px;
+	line-height: 1.1;
+}
+
+.MMM-weathermoe .wm-pieces {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 0.6em;
+	white-space: nowrap;
+}
+
+.MMM-weathermoe .wm-extras {
+	display: flex;
+	gap: 14px;
+	white-space: nowrap;
+}
+
+/* Reserved heights: a longer sentence must not push the modules below around. */
+.MMM-weathermoe .wm-sky,
+.MMM-weathermoe .wm-conf,
+.MMM-weathermoe .wm-extras {
+	min-height: var(--wm-line);
+}
+
+.MMM-weathermoe .wm-narrow .wm-conf,
+.MMM-weathermoe .wm-narrow .wm-extras,
+.MMM-weathermoe .wm-narrow .wm-warning {
+	font-size: 18px;
+	line-height: 25px;
+	white-space: nowrap;
+}
+
+.MMM-weathermoe .wm-narrow .wm-big {
+	gap: 8px;
+}
+
+.MMM-weathermoe .wm-narrow .wm-big .wm-icon {
+	width: 60px;
+	height: 60px;
+	margin-left: -5px;
+}
+
+.MMM-weathermoe .wm-narrow .wm-lines {
+	height: calc(var(--wm-rows) * var(--wm-line) + 20px);
+	margin-top: 12px;
+	overflow: hidden;
+}
+
+.MMM-weathermoe .wm-narrow .wm-line {
+	font-size: calc(var(--wm-fit, 1) * 1em);
+	line-height: 1.25;
+}
+
+.MMM-weathermoe .wm-narrow .wm-line + .wm-line {
+	margin-top: 10px;
+}
+
+.MMM-weathermoe .wm-narrow .wm-days,
+.MMM-weathermoe .wm-narrow .wm-hours {
+	margin-top: 12px;
+}
+
+.MMM-weathermoe .wm-narrow .wm-day .wm-icon:not(.wm-shape),
+.MMM-weathermoe .wm-narrow .wm-hour .wm-icon:not(.wm-shape):not(.wm-small) {
+	width: 1.3em;
+	height: 1.3em;
+}
+
+.MMM-weathermoe .wm-narrow .wm-day,
+.MMM-weathermoe .wm-narrow .wm-hour {
+	display: grid;
+	align-items: center;
+	height: 1.4em;
+}
+
+.MMM-weathermoe .wm-narrow .wm-day {
+	grid-template-columns: 2.6em 1.5em 2.2em 2.2em 0.9em;
+	justify-content: space-between;
+}
+
+.MMM-weathermoe .wm-narrow .wm-hour {
+	grid-template-columns: 1fr 2.2em 2.2em 1.4em 5em;
+}
+
+.MMM-weathermoe .wm-low,
+.MMM-weathermoe .wm-high,
+.MMM-weathermoe .wm-day .wm-shape,
+.MMM-weathermoe .wm-hourrain {
+	justify-self: end;
+}
+
+.MMM-weathermoe .wm-hourrain {
+	white-space: nowrap;
+}
+
+.MMM-weathermoe .wm-wide .wm-top {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 40px;
+}
+
+.MMM-weathermoe .wm-wide .wm-line {
+	display: grid;
+	grid-template-columns: 7.5em 1fr;
+	min-height: calc(3 * var(--wm-line));
+}
+
+.MMM-weathermoe .wm-wide .wm-pieces {
+	grid-column: 2;
+}
+
+.MMM-weathermoe .wm-wide .wm-days,
+.MMM-weathermoe .wm-wide .wm-hours {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 18px;
+}
+
+.MMM-weathermoe .wm-wide .wm-day {
+	display: grid;
+	grid-template-columns: auto auto auto;
+	gap: 2px 8px;
+	align-items: center;
+	justify-items: center;
+}
+
+.MMM-weathermoe .wm-wide .wm-dayname,
+.MMM-weathermoe .wm-wide .wm-day .wm-icon:not(.wm-shape) {
+	grid-column: 1 / -1;
+}
+
+.MMM-weathermoe .wm-wide .wm-day .wm-icon:not(.wm-shape) {
+	width: 2.2em;
+	height: 2.2em;
+}
+
+.MMM-weathermoe .wm-wide .wm-hour {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	min-width: 4.5em;
+	min-height: 7em;
+}
+
+.MMM-weathermoe .wm-wide .wm-big {
+	gap: 20px;
+}
+
+.MMM-weathermoe .wm-wide .wm-extras {
+	justify-content: flex-start;
+	gap: 18px;
+}
+
+.MMM-weathermoe .wm-narrow .wm-warning {
+	font-size: 16px;
+}
+
+.MMM-weathermoe .wm-noicons {
+	gap: 8px;
+	justify-content: space-between;
+}
+
+.MMM-weathermoe .wm-narrow .wm-slim {
+	font-size: 16px;
+}
+
+.MMM-weathermoe .wm-narrow .wm-warning.wm-slim {
+	font-size: 15px;
+}
+
+.MMM-weathermoe .wm-title {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 0.4em;
+	height: 1.25em;
+	line-height: 1.25;
+	overflow: hidden;
+}
+
+.MMM-weathermoe .wm-greeting {
+	margin-left: auto;
+	text-transform: none;
+	white-space: nowrap;
+}
+
+.MMM-weathermoe .wm-conf {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 0.3em;
+	height: 25px;
+	overflow: hidden;
+}
+
+.MMM-weathermoe .wm-word,
+.MMM-weathermoe .wm-face {
+	white-space: nowrap;
+}
+
+.MMM-weathermoe .wm-mood {
+	margin-bottom: 10px;
+	font-size: calc(var(--wm-fit, 1) * 0.9em);
+	line-height: 1.25;
+}
+
+.MMM-weathermoe .wm-wide .wm-mood {
+	min-height: 1.25em;
+}
